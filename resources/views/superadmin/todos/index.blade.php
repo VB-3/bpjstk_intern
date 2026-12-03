@@ -51,9 +51,10 @@
         </div>
         {{-- ── Progress To-Do List Periode Magang ───────────────────────── --}}
         <x-progress-period-card
-            title="Progres Pengisian To-Do List"
+            title="Total To-Do List"
             :progress="$todoProgress"
             accent="green"
+            filterRoute="superadmin.todos.index"
         />
 
         {{-- ── Filter Card ──────────────────────────────────────────────── --}}
@@ -155,7 +156,16 @@
                                             {{ strtoupper(substr($todo->user->name ?? '?', 0, 1)) }}
                                         </div>
                                         <div class="min-w-0">
-                                            <p class="font-bold text-gray-900 truncate">{{ $todo->user->name ?? 'User Dihapus' }}</p>
+                                            <p class="font-bold text-gray-900 truncate">{{ $todo->user->name ?? 'User Dihapus' }}</p>
+                                            @if($todo->user && isset($todoProgress['stats_by_user'][$todo->user->id]))
+                                                @php
+                                                    $uStat = $todoProgress['stats_by_user'][$todo->user->id];
+                                                    $uPct = rtrim(rtrim(number_format($uStat['percentage'], 1, '.', ''), '0'), '.');
+                                                @endphp
+                                                <span class="inline-flex items-center mt-0.5 mb-1 px-2 py-0.5 rounded-md text-[10px] font-bold bg-green-50 text-green-700 border border-green-200">
+                                                    To-Do: {{ $uStat['completed_days'] }}/{{ $uStat['total_workdays'] }} hari ({{ $uPct }}%)
+                                                </span>
+                                            @endif
                                             <div class="flex items-center gap-1.5 text-xs text-gray-500">
                                                 @if(!empty($todo->user->nim))
                                                     <span class="font-mono text-[11px] bg-gray-100 px-1.5 py-0.5 rounded text-gray-600 font-semibold">{{ $todo->user->nim }}</span>

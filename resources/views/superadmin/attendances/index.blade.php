@@ -16,10 +16,11 @@
     <div class="page-wrapper" x-data="{ showPhotoModal: false, activePhotoUrl: '', activePhotoTitle: '' }">
         {{-- ── Progress Absensi Harian Periode Magang ──────────────────── --}}
         <x-progress-period-card
-            title="Progres Absensi Harian"
+            title="Total Absensi Harian"
             :progress="$attendanceProgress"
             subtitle="Khusus absensi tipe Harian"
             accent="blue"
+            filterRoute="superadmin.attendances.index"
         />
 
         {{-- ── Filter Card ──────────────────────────────────────────────── --}}
@@ -123,6 +124,15 @@
                                         <div class="min-w-0">
                                             <p class="font-bold text-gray-900 truncate">{{ $attendance->user->name ?? 'User Dihapus' }}</p>
                                             <p class="text-xs text-gray-500 truncate">{{ $attendance->user->email ?? '-' }}</p>
+                                            @if($attendance->user && isset($attendanceProgress['stats_by_user'][$attendance->user->id]))
+                                                @php
+                                                    $aStat = $attendanceProgress['stats_by_user'][$attendance->user->id];
+                                                    $aPct = rtrim(rtrim(number_format($aStat['percentage'], 1, '.', ''), '0'), '.');
+                                                @endphp
+                                                <span class="inline-flex items-center mt-1 px-2 py-0.5 rounded-md text-[10px] font-bold bg-blue-50 text-blue-700 border border-blue-200">
+                                                    Absensi: {{ $aStat['completed_days'] }}/{{ $aStat['total_workdays'] }} hari ({{ $aPct }}%)
+                                                </span>
+                                            @endif
                                         </div>
                                     </div>
                                 </td>

@@ -120,6 +120,17 @@ class InternshipProgressService
         $total = $period['total_workdays'];
         $percentage = $total > 0 ? round(($completed / $total) * 100, 1) : 0.0;
 
+        $statsByUser = [];
+        if ($user) {
+            $statsByUser[$user->id] = [
+                'user' => $user,
+                'completed_days' => $completed,
+                'total_workdays' => $total,
+                'remaining_days' => max(0, $total - $completed),
+                'percentage' => $percentage,
+            ];
+        }
+
         return [
             'is_aggregate' => false,
             'user' => $user,
@@ -131,6 +142,7 @@ class InternshipProgressService
             'start_date' => $period['start_date'],
             'end_date' => $period['end_date'],
             'intern_breakdown' => collect(),
+            'stats_by_user' => $statsByUser,
         ];
     }
 
@@ -156,6 +168,7 @@ class InternshipProgressService
             ];
         })->values();
 
+        $statsByUser = $breakdown->keyBy(fn (array $item) => $item['user']->id)->all();
         $overallPercentage = $totalSlots > 0 ? round(($totalCompleted / $totalSlots) * 100, 1) : 0.0;
 
         return [
@@ -171,6 +184,7 @@ class InternshipProgressService
             'start_date' => $period['start_date'],
             'end_date' => $period['end_date'],
             'intern_breakdown' => $breakdown,
+            'stats_by_user' => $statsByUser,
         ];
     }
 }
