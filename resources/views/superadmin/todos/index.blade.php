@@ -49,6 +49,13 @@
                 Download PDF Mingguan
             </a>
         </div>
+        {{-- ── Progress To-Do List Periode Magang ───────────────────────── --}}
+        <x-progress-period-card
+            title="Progres Pengisian To-Do List"
+            :progress="$todoProgress"
+            accent="green"
+        />
+
         {{-- ── Filter Card ──────────────────────────────────────────────── --}}
         <div class="glass-effect rounded-3xl p-6 shadow-md border border-white/60">
             <form method="GET" action="{{ route('superadmin.todos.index') }}" class="grid grid-cols-1 sm:grid-cols-12 gap-4 items-end">

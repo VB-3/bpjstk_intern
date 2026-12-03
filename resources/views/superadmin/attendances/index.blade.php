@@ -14,6 +14,14 @@
     </x-slot>
 
     <div class="page-wrapper" x-data="{ showPhotoModal: false, activePhotoUrl: '', activePhotoTitle: '' }">
+        {{-- ── Progress Absensi Harian Periode Magang ──────────────────── --}}
+        <x-progress-period-card
+            title="Progres Absensi Harian"
+            :progress="$attendanceProgress"
+            subtitle="Khusus absensi tipe Harian"
+            accent="blue"
+        />
+
         {{-- ── Filter Card ──────────────────────────────────────────────── --}}
         <div class="glass-effect rounded-3xl p-6 shadow-md border border-white/60">
             <form method="GET" action="{{ route('superadmin.attendances.index') }}" class="grid grid-cols-1 sm:grid-cols-12 gap-4 items-end">

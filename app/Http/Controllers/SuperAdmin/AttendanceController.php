@@ -3,13 +3,14 @@
 namespace App\Http\Controllers\SuperAdmin;
 
 use App\Http\Controllers\Controller;
+use App\Services\InternshipProgressService;
 use Illuminate\Http\Request;
 use App\Models\Attendance;
 use App\Models\User;
 
 class AttendanceController extends Controller
 {
-    public function index()
+    public function index(InternshipProgressService $progressService)
     {
         $query = Attendance::with('user');
 
@@ -23,8 +24,10 @@ class AttendanceController extends Controller
 
         $attendances = $query->orderBy('date', 'desc')->paginate(15)->appends(request()->only(['date', 'user_id']));
         $interns = User::where('role', 'intern')->orderBy('name')->get();
+        $selectedUserId = request()->filled('user_id') ? (int) request('user_id') : null;
+        $attendanceProgress = $progressService->getAttendanceStats($selectedUserId);
         
-        return view('superadmin.attendances.index', compact('attendances', 'interns'));
+        return view('superadmin.attendances.index', compact('attendances', 'interns', 'attendanceProgress'));
     }
 
     public function edit(Attendance $attendance)

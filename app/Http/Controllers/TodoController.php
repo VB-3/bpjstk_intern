@@ -2,13 +2,14 @@
 
 namespace App\Http\Controllers;
 
+use App\Services\InternshipProgressService;
 use Illuminate\Http\Request;
 use App\Models\Todo;
 use Illuminate\Support\Facades\Log;
 
 class TodoController extends Controller
 {
-    public function index()
+    public function index(InternshipProgressService $progressService)
     {
         $query = Todo::where('user_id', auth()->id());
 
@@ -25,7 +26,9 @@ class TodoController extends Controller
         $myBpu = $leaderboard->firstWhere('nim', auth()->user()->nim);
         $totalBpu = $myBpu ? $myBpu->total_bpu : Todo::where('user_id', auth()->id())->sum('bpu_achievement');
 
-        return view('todos.index', compact('todos', 'todayTodo', 'totalBpu'));
+        $todoProgress = $progressService->getTodoStats(auth()->id());
+
+        return view('todos.index', compact('todos', 'todayTodo', 'totalBpu', 'todoProgress'));
     }
 
     public function store(Request $request)

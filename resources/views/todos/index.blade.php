@@ -8,14 +8,24 @@
 
     <div class="page-wrapper">
 
-        {{-- ── BPU Stat Banner ──────────────────────────────────────────── --}}
-        <div class="glass-effect rounded-2xl p-5 flex items-center gap-5 border border-white/60">
-            <div class="stat-icon bg-blue-50 text-blue-600">
-                <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
+        {{-- ── BPU & Progress Stat Banners ──────────────────────────────── --}}
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+            <div class="lg:col-span-5 glass-effect rounded-2xl p-5 flex items-center gap-5 border border-white/60">
+                <div class="stat-icon bg-blue-50 text-blue-600">
+                    <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
+                </div>
+                <div>
+                    <p class="text-xs font-bold text-gray-400 uppercase tracking-widest mb-0.5">Total Akumulasi Peserta BPU Saya</p>
+                    <p class="text-3xl font-extrabold text-gray-900 leading-none">{{ $totalBpu }} <span class="text-base font-medium text-gray-400">Orang</span></p>
+                </div>
             </div>
-            <div>
-                <p class="text-xs font-bold text-gray-400 uppercase tracking-widest mb-0.5">Total Akumulasi Peserta BPU Saya</p>
-                <p class="text-3xl font-extrabold text-gray-900 leading-none">{{ $totalBpu }} <span class="text-base font-medium text-gray-400">Orang</span></p>
+
+            <div class="lg:col-span-7">
+                <x-progress-period-card
+                    title="Progres To-Do List Saya"
+                    :progress="$todoProgress"
+                    accent="green"
+                />
             </div>
         </div>
 

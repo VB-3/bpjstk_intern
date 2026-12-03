@@ -5,6 +5,7 @@ namespace App\Http\Controllers\SuperAdmin;
 use App\Http\Controllers\Controller;
 use App\Models\Todo;
 use App\Models\User;
+use App\Services\InternshipProgressService;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
@@ -14,7 +15,7 @@ use Illuminate\Support\Str;
 
 class TodoController extends Controller
 {
-    public function index()
+    public function index(InternshipProgressService $progressService)
     {
         $query = Todo::with('user');
 
@@ -28,8 +29,10 @@ class TodoController extends Controller
 
         $todos = $query->orderBy('date', 'desc')->paginate(15)->appends(request()->only(['date', 'user_id']));
         $interns = User::where('role', 'intern')->orderBy('name')->get();
+        $selectedUserId = request()->filled('user_id') ? (int) request('user_id') : null;
+        $todoProgress = $progressService->getTodoStats($selectedUserId);
         
-        return view('superadmin.todos.index', compact('todos', 'interns'));
+        return view('superadmin.todos.index', compact('todos', 'interns', 'todoProgress'));
     }
 
     public function weekly(Request $request)

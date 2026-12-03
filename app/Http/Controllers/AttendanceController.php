@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Services\InternshipProgressService;
 use Illuminate\Http\Request;
 use App\Models\Attendance;
 use App\Models\Todo;
@@ -9,7 +10,7 @@ use Illuminate\Support\Facades\Storage;
 
 class AttendanceController extends Controller
 {
-    public function index()
+    public function index(InternshipProgressService $progressService)
     {
         // Ambil daftar tanggal unik dengan pagination (6 hari per halaman)
         $dates = Attendance::where('user_id', auth()->id())
@@ -42,12 +43,15 @@ class AttendanceController extends Controller
         $todayHarian     = $todayAttendances->firstWhere('type', 'harian');
         $todayLuarHarian = $todayAttendances->firstWhere('type', 'luar_harian');
 
+        $attendanceProgress = $progressService->getAttendanceStats(auth()->id());
+
         return view('attendances.index', compact(
             'dates',
             'attendancesGrouped',
             'todayAttendances',
             'todayHarian',
-            'todayLuarHarian'
+            'todayLuarHarian',
+            'attendanceProgress'
         ));
     }
 
