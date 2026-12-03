@@ -9,6 +9,7 @@ use Barryvdh\DomPDF\Facade\Pdf;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 
 class TodoController extends Controller
@@ -44,28 +45,64 @@ class TodoController extends Controller
             @set_time_limit(120);
         }
 
-        $fontDir = storage_path('fonts');
-        File::ensureDirectoryExists($fontDir);
-
         $data = $this->buildWeeklySummary($request);
 
-        $pdf = Pdf::loadView('superadmin.todos.weekly-pdf', $data)
-            ->setPaper('a4', 'portrait')
-            ->setOption('font_dir', $fontDir)
-            ->setOption('font_cache', $fontDir)
-            ->setOption('enable_font_subsetting', true);
+        try {
+            if (!class_exists(Pdf::class)) {
+                throw new \RuntimeException('Package barryvdh/laravel-dompdf belum terpasang di server.');
+            }
 
-        $slugSuffix = $data['selectedUser']
-            ? '-' . Str::slug($data['selectedUser']->name)
-            : '-semua-peserta';
+            if (!is_dir(base_path('public'))) {
+                config(['dompdf.public_path' => is_dir(public_path()) ? public_path() : base_path()]);
+            }
 
-        $filename = 'note-todo-mingguan-' . $data['weekValue'] . $slugSuffix . '.pdf';
+            $fontDir = $this->resolveWritableDir([storage_path('fonts'), sys_get_temp_dir()]);
+            $tempDir = $this->resolveWritableDir([storage_path('framework/cache'), sys_get_temp_dir()]);
 
-        if ($request->boolean('preview')) {
-            return $pdf->stream($filename);
+            $pdf = Pdf::loadView('superadmin.todos.weekly-pdf', $data)
+                ->setPaper('a4', 'portrait')
+                ->setOption('font_dir', $fontDir)
+                ->setOption('font_cache', $fontDir)
+                ->setOption('temp_dir', $tempDir)
+                ->setOption('enable_font_subsetting', true);
+
+            $slugSuffix = $data['selectedUser']
+                ? '-' . Str::slug($data['selectedUser']->name)
+                : '-semua-peserta';
+
+            $filename = 'note-todo-mingguan-' . $data['weekValue'] . $slugSuffix . '.pdf';
+
+            if ($request->boolean('preview')) {
+                return $pdf->stream($filename);
+            }
+
+            return $pdf->download($filename);
+        } catch (\Throwable $e) {
+            Log::error('Weekly PDF generation failed: ' . $e->getMessage(), [
+                'exception' => $e,
+            ]);
+
+            $data['isPrintFallback'] = true;
+            $data['autoPrint'] = !$request->boolean('preview');
+
+            return response()->view('superadmin.todos.weekly-pdf', $data);
+        }
+    }
+
+    private function resolveWritableDir(array $candidates): string
+    {
+        foreach ($candidates as $dir) {
+            try {
+                File::ensureDirectoryExists($dir);
+                if (is_dir($dir) && is_writable($dir)) {
+                    return $dir;
+                }
+            } catch (\Throwable $e) {
+                continue;
+            }
         }
 
-        return $pdf->download($filename);
+        return sys_get_temp_dir();
     }
 
     private function buildWeeklySummary(Request $request): array

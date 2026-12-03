@@ -196,9 +196,74 @@
             border-top: 1px solid #e5e7eb;
             padding-top: 6px;
         }
+
+        .print-toolbar {
+            background-color: #f8fafc;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            padding: 10px 14px;
+            margin-bottom: 14px;
+            font-size: 11px;
+        }
+
+        .print-btn {
+            background-color: #16a34a;
+            color: #ffffff;
+            border: none;
+            padding: 7px 14px;
+            border-radius: 5px;
+            font-weight: bold;
+            font-size: 11px;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .back-btn {
+            background-color: #e2e8f0;
+            color: #334155;
+            padding: 7px 14px;
+            border-radius: 5px;
+            font-weight: bold;
+            font-size: 11px;
+            text-decoration: none;
+            display: inline-block;
+            margin-left: 6px;
+        }
+
+        @media print {
+            .no-print {
+                display: none !important;
+            }
+            body {
+                margin: 0;
+            }
+        }
     </style>
 </head>
 <body>
+    @if(!empty($isPrintFallback))
+        <div class="print-toolbar no-print">
+            <table style="width: 100%; border-collapse: collapse;">
+                <tr>
+                    <td style="vertical-align: middle; color: #334155;">
+                        <strong>Mode Cetak / Simpan PDF:</strong> Klik tombol di kanan lalu pilih <strong>Save as PDF</strong> pada tujuan printer.
+                    </td>
+                    <td style="text-align: right; white-space: nowrap;">
+                        <button type="button" onclick="window.print()" class="print-btn">Cetak / Simpan PDF</button>
+                        <a href="{{ route('superadmin.todos.weekly', array_filter(['week' => $weekValue, 'user_id' => $selectedUser?->id])) }}" class="back-btn">Kembali</a>
+                    </td>
+                </tr>
+            </table>
+        </div>
+        @if(!empty($autoPrint))
+            <script>
+                window.addEventListener('load', function () {
+                    setTimeout(function () { window.print(); }, 250);
+                });
+            </script>
+        @endif
+    @endif
     <div class="header-box">
         <div class="header-tag">Portal Magang BPJS Ketenagakerjaan • Note Mingguan</div>
         <div class="header-title">Rangkuman To-Do List Mingguan</div>
