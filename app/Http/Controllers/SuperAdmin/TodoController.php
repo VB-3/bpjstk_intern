@@ -8,6 +8,7 @@ use App\Models\User;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\File;
 use Illuminate\Support\Str;
 
 class TodoController extends Controller
@@ -39,10 +40,20 @@ class TodoController extends Controller
 
     public function weeklyPdf(Request $request)
     {
+        if (function_exists('set_time_limit')) {
+            @set_time_limit(120);
+        }
+
+        $fontDir = storage_path('fonts');
+        File::ensureDirectoryExists($fontDir);
+
         $data = $this->buildWeeklySummary($request);
 
         $pdf = Pdf::loadView('superadmin.todos.weekly-pdf', $data)
-            ->setPaper('a4', 'portrait');
+            ->setPaper('a4', 'portrait')
+            ->setOption('font_dir', $fontDir)
+            ->setOption('font_cache', $fontDir)
+            ->setOption('enable_font_subsetting', true);
 
         $slugSuffix = $data['selectedUser']
             ? '-' . Str::slug($data['selectedUser']->name)

@@ -80,13 +80,13 @@
             border: 1px solid #cbd5e1;
             border-radius: 6px;
             margin-bottom: 14px;
-            page-break-inside: avoid;
         }
 
         .note-card-header {
             background-color: #f0fdf4;
             border-bottom: 1px solid #bbf7d0;
             padding: 8px 12px;
+            page-break-after: avoid;
         }
 
         .note-card-header table {
@@ -144,6 +144,10 @@
             border-bottom: 1px solid #f1f5f9;
             vertical-align: top;
             font-size: 9.8px;
+        }
+
+        .entries-table tr {
+            page-break-inside: avoid;
         }
 
         .entries-table tr:last-child td {
