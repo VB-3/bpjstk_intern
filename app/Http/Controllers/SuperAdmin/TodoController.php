@@ -3,9 +3,12 @@
 namespace App\Http\Controllers\SuperAdmin;
 
 use App\Http\Controllers\Controller;
-use Illuminate\Http\Request;
 use App\Models\Todo;
 use App\Models\User;
+use Barryvdh\DomPDF\Facade\Pdf;
+use Carbon\Carbon;
+use Illuminate\Http\Request;
+use Illuminate\Support\Str;
 
 class TodoController extends Controller
 {
@@ -25,6 +28,205 @@ class TodoController extends Controller
         $interns = User::where('role', 'intern')->orderBy('name')->get();
         
         return view('superadmin.todos.index', compact('todos', 'interns'));
+    }
+
+    public function weekly(Request $request)
+    {
+        $data = $this->buildWeeklySummary($request);
+
+        return view('superadmin.todos.weekly', $data);
+    }
+
+    public function weeklyPdf(Request $request)
+    {
+        $data = $this->buildWeeklySummary($request);
+
+        $pdf = Pdf::loadView('superadmin.todos.weekly-pdf', $data)
+            ->setPaper('a4', 'portrait');
+
+        $slugSuffix = $data['selectedUser']
+            ? '-' . Str::slug($data['selectedUser']->name)
+            : '-semua-peserta';
+
+        $filename = 'note-todo-mingguan-' . $data['weekValue'] . $slugSuffix . '.pdf';
+
+        if ($request->boolean('preview')) {
+            return $pdf->stream($filename);
+        }
+
+        return $pdf->download($filename);
+    }
+
+    private function buildWeeklySummary(Request $request): array
+    {
+        $weekStart = $this->resolveWeekStart($request->input('week'));
+        $weekEnd = $weekStart->copy()->addDays(4); // Senin - Jumat (5 hari kerja)
+
+        $weekValue = $weekStart->format('o-\WW');
+        $prevWeek = $weekStart->copy()->subWeek()->format('o-\WW');
+        $nextWeek = $weekStart->copy()->addWeek()->format('o-\WW');
+        $currentWeek = now()->startOfWeek(Carbon::MONDAY)->format('o-\WW');
+
+        $days = collect(range(0, 4))->map(function (int $offset) use ($weekStart) {
+            $date = $weekStart->copy()->addDays($offset)->locale('id');
+
+            return [
+                'date' => $date->toDateString(),
+                'day_name' => $date->translatedFormat('l'),
+                'short_date' => $date->translatedFormat('d M Y'),
+                'full_date' => $date->translatedFormat('l, d F Y'),
+            ];
+        });
+
+        $interns = User::where('role', 'intern')->orderBy('name')->get();
+        $selectedUserId = $request->filled('user_id') ? (int) $request->input('user_id') : null;
+        $selectedUser = $selectedUserId ? $interns->firstWhere('id', $selectedUserId) : null;
+
+        $targetInterns = $selectedUserId
+            ? ($selectedUser ? collect([$selectedUser]) : collect())
+            : $interns;
+
+        $todosByUserAndDate = collect();
+        if ($targetInterns->isNotEmpty()) {
+            $todosByUserAndDate = Todo::whereIn('user_id', $targetInterns->pluck('id'))
+                ->whereBetween('date', [$weekStart->toDateString(), $weekEnd->toDateString()])
+                ->orderBy('date')
+                ->orderBy('id')
+                ->get()
+                ->groupBy(function (Todo $todo) {
+                    $dateKey = $todo->date instanceof Carbon
+                        ? $todo->date->toDateString()
+                        : Carbon::parse($todo->date)->toDateString();
+
+                    return $todo->user_id . '|' . $dateKey;
+                });
+        }
+
+        $totalFilled = 0;
+        $totalMissing = 0;
+
+        $weeklyNotes = $targetInterns->map(function (User $intern) use ($days, $todosByUserAndDate, &$totalFilled, &$totalMissing) {
+            $filledCount = 0;
+            $totalBpu = 0;
+
+            $entries = $days->map(function (array $day) use ($intern, $todosByUserAndDate, &$filledCount, &$totalBpu, &$totalFilled, &$totalMissing) {
+                $key = $intern->id . '|' . $day['date'];
+                $dayTodos = $todosByUserAndDate->get($key);
+
+                if ($dayTodos && $dayTodos->isNotEmpty()) {
+                    $filledCount++;
+                    $totalFilled++;
+                    $bpuSum = (int) $dayTodos->sum('bpu_achievement');
+                    $totalBpu += $bpuSum;
+
+                    return [
+                        'date' => $day['date'],
+                        'day_name' => $day['day_name'],
+                        'short_date' => $day['short_date'],
+                        'full_date' => $day['full_date'],
+                        'has_todo' => true,
+                        'summary' => $dayTodos->pluck('summary')->implode("\n\n"),
+                        'bpu' => $bpuSum,
+                    ];
+                }
+
+                $totalMissing++;
+
+                return [
+                    'date' => $day['date'],
+                    'day_name' => $day['day_name'],
+                    'short_date' => $day['short_date'],
+                    'full_date' => $day['full_date'],
+                    'has_todo' => false,
+                    'summary' => '-',
+                    'bpu' => null,
+                ];
+            });
+
+            return [
+                'user' => $intern,
+                'entries' => $entries,
+                'filled_count' => $filledCount,
+                'empty_count' => 5 - $filledCount,
+                'total_bpu' => $totalBpu,
+            ];
+        })->values();
+
+        $periodLabel = $weekStart->copy()->locale('id')->translatedFormat('d F Y')
+            . ' – '
+            . $weekEnd->copy()->locale('id')->translatedFormat('d F Y');
+
+        $weekNumber = (int) $weekStart->format('W');
+        $weekYear = (int) $weekStart->format('o');
+        $totalSlots = $weeklyNotes->count() * 5;
+
+        $notePlainText = $this->formatPlainTextNote($periodLabel, $weekNumber, $weekYear, $weeklyNotes);
+
+        return compact(
+            'weekStart',
+            'weekEnd',
+            'weekValue',
+            'prevWeek',
+            'nextWeek',
+            'currentWeek',
+            'weekNumber',
+            'weekYear',
+            'periodLabel',
+            'days',
+            'interns',
+            'selectedUser',
+            'weeklyNotes',
+            'totalSlots',
+            'totalFilled',
+            'totalMissing',
+            'notePlainText'
+        );
+    }
+
+    private function resolveWeekStart(?string $weekParam): Carbon
+    {
+        if ($weekParam && preg_match('/^(\d{4})-W(\d{2})$/', trim($weekParam), $matches)) {
+            $year = (int) $matches[1];
+            $week = (int) $matches[2];
+
+            if ($week >= 1 && $week <= 53) {
+                return Carbon::now()->setISODate($year, $week, 1)->startOfDay();
+            }
+        }
+
+        return now()->startOfWeek(Carbon::MONDAY)->startOfDay();
+    }
+
+    private function formatPlainTextNote(string $periodLabel, int $weekNumber, int $weekYear, $weeklyNotes): string
+    {
+        $lines = [
+            "NOTE RANGKUMAN TO-DO LIST MINGGUAN",
+            "Minggu ke-{$weekNumber} ({$weekYear}) | {$periodLabel} (Senin - Jumat)",
+            str_repeat('=', 56),
+        ];
+
+        if ($weeklyNotes->isEmpty()) {
+            $lines[] = 'Tidak ada data peserta.';
+            return implode("\n", $lines);
+        }
+
+        foreach ($weeklyNotes as $index => $note) {
+            $user = $note['user'];
+            $nimPart = $user->nim ? " ({$user->nim})" : '';
+            $lines[] = '';
+            $lines[] = ($index + 1) . ". {$user->name}{$nimPart} [{$note['filled_count']}/5 hari terisi]";
+            $lines[] = str_repeat('-', 56);
+
+            foreach ($note['entries'] as $entry) {
+                $content = $entry['has_todo']
+                    ? str_replace(["\r\n", "\r", "\n"], "\n   ", trim($entry['summary']))
+                    : '-';
+                $lines[] = "• {$entry['full_date']}:";
+                $lines[] = "   {$content}";
+            }
+        }
+
+        return implode("\n", $lines);
     }
 
     public function edit(Todo $todo)

@@ -121,6 +121,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
         // Todo Management
         Route::get('/todos', [\App\Http\Controllers\SuperAdmin\TodoController::class, 'index'])->name('todos.index');
+        Route::get('/todos/weekly', [\App\Http\Controllers\SuperAdmin\TodoController::class, 'weekly'])->name('todos.weekly');
+        Route::get('/todos/weekly/pdf', [\App\Http\Controllers\SuperAdmin\TodoController::class, 'weeklyPdf'])->name('todos.weeklyPdf');
         Route::get('/todos/{todo}/edit', [\App\Http\Controllers\SuperAdmin\TodoController::class, 'edit'])->name('todos.edit');
         Route::put('/todos/{todo}', [\App\Http\Controllers\SuperAdmin\TodoController::class, 'update'])->name('todos.update');
         Route::delete('/todos/{todo}', [\App\Http\Controllers\SuperAdmin\TodoController::class, 'destroy'])->name('todos.destroy');

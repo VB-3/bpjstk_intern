@@ -13,7 +13,42 @@
         </div>
     </x-slot>
 
-    <div class="page-wrapper">
+    <div class="page-wrapper">
+        @php
+            $weeklyParams = array_filter([
+                'user_id' => request('user_id'),
+                'week' => request()->filled('date') ? \Carbon\Carbon::parse(request('date'))->format('o-\WW') : null,
+            ]);
+        @endphp
+
+        {{-- ── Mode Switcher & Quick Export ─────────────────────────────── --}}
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="inline-flex p-1 bg-white/80 backdrop-blur-md rounded-2xl border border-gray-200/80 shadow-sm w-fit">
+                <a href="{{ route('superadmin.todos.index') }}"
+                   class="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold bg-green-600 text-white shadow-sm transition-all">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 10h16M4 14h16M4 18h16"/>
+                    </svg>
+                    Daftar Harian
+                </a>
+                <a href="{{ route('superadmin.todos.weekly', $weeklyParams) }}"
+                   class="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold text-gray-600 hover:text-green-700 hover:bg-green-50/80 transition-all">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+                    </svg>
+                    Rangkuman Note Mingguan
+                </a>
+            </div>
+
+            <a href="{{ route('superadmin.todos.weeklyPdf', $weeklyParams) }}"
+               class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold text-white shadow-md shadow-red-200/70 hover:opacity-95 transition-all w-fit"
+               style="background: linear-gradient(135deg, #dc2626, #b91c1c);">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+                </svg>
+                Download PDF Mingguan
+            </a>
+        </div>
         {{-- ── Filter Card ──────────────────────────────────────────────── --}}
         <div class="glass-effect rounded-3xl p-6 shadow-md border border-white/60">
             <form method="GET" action="{{ route('superadmin.todos.index') }}" class="grid grid-cols-1 sm:grid-cols-12 gap-4 items-end">
