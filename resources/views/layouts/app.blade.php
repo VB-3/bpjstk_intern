@@ -186,18 +186,21 @@
                rel="noopener noreferrer"
                @mouseenter="tooltip = true"
                @mouseleave="tooltip = false"
-               style="position:relative; display:flex; align-items:center; justify-content:center; width:3.5rem; height:3.5rem; border-radius:9999px; background:#16a34a; box-shadow:0 8px 24px rgba(22,163,74,0.4); text-decoration:none; transition: transform 0.2s, box-shadow 0.2s;"
-               onmouseover="this.style.transform='scale(1.12)'; this.style.background='#15803d';"
-               onmouseout="this.style.transform='scale(1)'; this.style.background='#16a34a';"
+               style="position:relative; display:flex; align-items:center; justify-content:center; width:3.5rem; height:3.5rem; border-radius:9999px; padding:0.45rem; text-decoration:none; transition: transform 0.2s;"
+               onmouseover="this.style.transform='scale(1.12)';"
+               onmouseout="this.style.transform='scale(1)';"
                aria-label="Ayo Tanya SAPA!">
 
                 {{-- Pulse ring --}}
-                <span style="position:absolute; inset:0; border-radius:9999px; background:#22c55e; opacity:0.35; animation:sapa-ping 1.5s cubic-bezier(0,0,0.2,1) infinite;"></span>
+                <span style="position:absolute; inset:0; border-radius:9999px; background:#22c55e; opacity:0.35; animation:sapa-ping 1.5s cubic-bezier(0,0,0.2,1) infinite; z-index:0;"></span>
 
-                {{-- Chat icon --}}
-                <svg style="width:1.75rem; height:1.75rem; color:#fff; fill:#fff; position:relative; z-index:1;" viewBox="0 0 24 24">
-                    <path d="M20 2H4C2.9 2 2 2.9 2 4v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm-2 12H6v-2h12v2zm0-3H6V9h12v2zm0-3H6V6h12v2z"/>
-                </svg>
+                {{-- Button background --}}
+                <span style="position:absolute; inset:0; border-radius:9999px; background:#ffffff; box-shadow:0 8px 24px rgba(22,163,74,0.35); border:1px solid rgba(22,163,74,0.2); z-index:1;"></span>
+
+                {{-- Chat logo --}}
+                <img src="{{ asset('storage/sapa logo.png') }}"
+                     alt="SAPA Logo"
+                     style="width:100%; height:100%; object-fit:contain; position:relative; z-index:2;">
             </a>
         </div>
 
