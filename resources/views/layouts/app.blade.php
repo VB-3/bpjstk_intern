@@ -186,21 +186,18 @@
                rel="noopener noreferrer"
                @mouseenter="tooltip = true"
                @mouseleave="tooltip = false"
-               style="position:relative; display:flex; align-items:center; justify-content:center; width:3.5rem; height:3.5rem; border-radius:9999px; padding:0.45rem; text-decoration:none; transition: transform 0.2s;"
+               style="position:relative; display:flex; align-items:center; justify-content:center; width:3.5rem; height:3.5rem; border-radius:37.5% 37.5% 37.5% 0; text-decoration:none; transition: transform 0.2s;"
                onmouseover="this.style.transform='scale(1.12)';"
                onmouseout="this.style.transform='scale(1)';"
                aria-label="Ayo Tanya SAPA!">
 
                 {{-- Pulse ring --}}
-                <span style="position:absolute; inset:0; border-radius:9999px; background:#22c55e; opacity:0.35; animation:sapa-ping 1.5s cubic-bezier(0,0,0.2,1) infinite; z-index:0;"></span>
-
-                {{-- Button background --}}
-                <span style="position:absolute; inset:0; border-radius:9999px; background:#ffffff; box-shadow:0 8px 24px rgba(22,163,74,0.35); border:1px solid rgba(22,163,74,0.2); z-index:1;"></span>
+                <span style="position:absolute; inset:0; border-radius:37.5% 37.5% 37.5% 0; background:#22c55e; opacity:0.35; animation:sapa-ping 1.5s cubic-bezier(0,0,0.2,1) infinite; z-index:0;"></span>
 
                 {{-- Chat logo --}}
                 <img src="{{ asset('images/sapa-logo.png') }}"
                      alt="SAPA Logo"
-                     style="width:100%; height:100%; object-fit:contain; position:relative; z-index:2;">
+                     style="width:100%; height:100%; object-fit:contain; position:relative; z-index:1; filter:drop-shadow(0 8px 18px rgba(22,163,74,0.35));">
             </a>
         </div>
 
