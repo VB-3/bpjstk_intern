@@ -198,7 +198,7 @@
                 <span style="position:absolute; inset:0; border-radius:9999px; background:#ffffff; box-shadow:0 8px 24px rgba(22,163,74,0.35); border:1px solid rgba(22,163,74,0.2); z-index:1;"></span>
 
                 {{-- Chat logo --}}
-                <img src="{{ asset('storage/sapa logo.png') }}"
+                <img src="{{ asset('images/sapa-logo.png') }}"
                      alt="SAPA Logo"
                      style="width:100%; height:100%; object-fit:contain; position:relative; z-index:2;">
             </a>
